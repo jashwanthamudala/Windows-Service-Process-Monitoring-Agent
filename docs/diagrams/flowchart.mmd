@@ -1,0 +1,22 @@
+flowchart TD
+    START(["START"]) --> CFG["Load & Validate Config,\nPolicies, and Rules"]
+    CFG --> CFG_OK{"Valid config?"}
+    CFG_OK -- No --> ERR_CFG["Log clear error & exit non-zero"] --> END_ERR(["END"])
+    CFG_OK -- Yes --> BL_LOAD["Load Process & Service Baselines\n(Verify SHA-256 integrity)"]
+    BL_LOAD --> BL_OK{"Baselines valid?"}
+    BL_OK -- No --> BL_WARN["Record warning (do NOT crash\nor auto-create baseline)"] --> ENUM
+    BL_OK -- Yes --> ENUM["Enumerate Processes and Services\n(Read-only, Handle AccessDenied)"]
+    ENUM --> ENUM_OK{"Collection\nsucceeded?"}
+    ENUM_OK -- No --> ERR_CYC["Record cycle error &\ncontinue / stop cleanly"] --> NEXT_CHK
+    ENUM_OK -- Yes --> TREE["Analyze Parent-Child Relationships\n(PID-reuse guarded chains)"]
+    TREE --> SVC["Audit Startup Services &\nCompare Against Baseline"]
+    SVC --> AUTH["Detect Unauthorized &\nAnomalous Processes"]
+    AUTH --> RULES["Evaluate Detection Rules\n(Enabled JSON Rules)"]
+    RULES --> HAS_FIND{"Findings\ndetected?"}
+    HAS_FIND -- Yes --> DEDUP{"Duplicate within\nsuppression window?"}
+    DEDUP -- Yes --> SUPP["Suppress duplicate &\nincrement counter"] --> NEXT_CHK
+    DEDUP -- No --> ALERT["Generate Alerts\n(Console, JSONL, agent.log)"] --> NEXT_CHK
+    HAS_FIND -- No --> NEXT_CHK{"Continue\nmonitoring?"}
+    NEXT_CHK -- "Yes (sleep interval)" --> ENUM
+    NEXT_CHK -- "No (duration / cycles / Ctrl+C)" --> REPORT["Export Final Detection Report\n(JSON + HTML + Markdown Summary)"]
+    REPORT --> END(["END"])

@@ -1,0 +1,177 @@
+{
+  "policy_version": "1.0.0",
+  "_description": "Configurable authorization, trust, lineage, and exclusion policies. Paths support Windows environment variables expanded at runtime. No machine-specific process lists are hardcoded.",
+  "process_whitelist": [
+    {"name": "system", "expected_paths": [], "description": "Windows kernel system process"},
+    {"name": "system idle process", "expected_paths": [], "description": "Windows idle process"},
+    {"name": "registry", "expected_paths": [], "description": "Windows kernel registry hive process"},
+    {"name": "memory compression", "expected_paths": [], "description": "Windows memory compression process"},
+    {"name": "smss.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Session Manager Subsystem"},
+    {"name": "csrss.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Client/Server Runtime Subsystem"},
+    {"name": "wininit.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Windows Start-Up Application"},
+    {"name": "winlogon.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Windows Logon Application"},
+    {"name": "services.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Service Control Manager"},
+    {"name": "lsass.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Local Security Authority Subsystem"},
+    {"name": "lsaiso.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "LSA Isolated process"},
+    {"name": "svchost.exe", "expected_paths": ["%SystemRoot%\\System32\\", "%SystemRoot%\\SysWOW64\\"], "description": "Service Host Process"},
+    {"name": "fontdrvhost.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Usermode Font Driver Host"},
+    {"name": "dwm.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Desktop Window Manager"},
+    {"name": "explorer.exe", "expected_paths": ["%SystemRoot%\\"], "description": "Windows Explorer"},
+    {"name": "sihost.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Shell Infrastructure Host"},
+    {"name": "taskhostw.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Host Process for Windows Tasks"},
+    {"name": "ctfmon.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "CTF Loader"},
+    {"name": "conhost.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Console Window Host"},
+    {"name": "spoolsv.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Print Spooler Service"},
+    {"name": "runtimebroker.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Runtime Broker"},
+    {"name": "audiodg.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Windows Audio Device Graph Isolation"},
+    {"name": "dllhost.exe", "expected_paths": ["%SystemRoot%\\System32\\", "%SystemRoot%\\SysWOW64\\"], "description": "COM Surrogate"},
+    {"name": "wmiprvse.exe", "expected_paths": ["%SystemRoot%\\System32\\wbem\\"], "description": "WMI Provider Host"},
+    {"name": "msmpeng.exe", "expected_paths": ["%ProgramData%\\Microsoft\\Windows Defender\\", "%ProgramFiles%\\Windows Defender\\"], "description": "Microsoft Defender Antimalware Service"},
+    {"name": "nissrv.exe", "expected_paths": ["%ProgramData%\\Microsoft\\Windows Defender\\", "%ProgramFiles%\\Windows Defender\\"], "description": "Microsoft Defender Network Inspection Service"},
+    {"name": "securityhealthservice.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Windows Security Health Service"},
+    {"name": "securityhealthsystray.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Windows Security Notification Icon"},
+    {"name": "searchindexer.exe", "expected_paths": ["%SystemRoot%\\System32\\"], "description": "Windows Search Indexer"}
+  ],
+  "process_blacklist": [],
+  "trusted_path_prefixes": [
+    "%SystemRoot%\\System32\\",
+    "%SystemRoot%\\SysWOW64\\",
+    "%SystemRoot%\\WinSxS\\",
+    "%SystemRoot%\\SystemApps\\",
+    "%SystemRoot%\\ImmersiveControlPanel\\",
+    "%SystemRoot%\\explorer.exe",
+    "%ProgramFiles%\\",
+    "%ProgramFiles(x86)%\\",
+    "%ProgramData%\\Microsoft\\Windows Defender\\"
+  ],
+  "untrusted_path_prefixes": [
+    "%TEMP%\\",
+    "%TMP%\\",
+    "%LOCALAPPDATA%\\Temp\\",
+    "%SystemRoot%\\Temp\\",
+    "%PUBLIC%\\",
+    "%USERPROFILE%\\Downloads\\",
+    "%APPDATA%\\",
+    "C:\\Users\\Public\\"
+  ],
+  "suspicious_name_patterns": [
+    {
+      "pattern": "\\.(pdf|docx?|xlsx?|pptx?|txt|jpe?g|png|zip)\\.(exe|scr|bat|cmd|ps1|vbs|js|hta)$",
+      "description": "Double file extension masquerading executable as a document or media file",
+      "severity": "High",
+      "enabled": true
+    },
+    {
+      "pattern": "^(svch0st|scvhost|svhost|expl0rer|lsas|lssas|csrs|winl0gon|serv1ces)\\.exe$",
+      "description": "Common typo-squatting / masquerading name resembling a core Windows binary",
+      "severity": "High",
+      "enabled": true
+    },
+    {
+      "pattern": "^[a-z0-9]{12,}\\.(exe|scr|com)$",
+      "description": "Long random-looking single-token executable name (heuristic; may match legitimate installers/updaters)",
+      "severity": "Low",
+      "enabled": false
+    }
+  ],
+  "script_interpreters": [
+    "powershell.exe",
+    "pwsh.exe",
+    "cmd.exe",
+    "wscript.exe",
+    "cscript.exe",
+    "mshta.exe",
+    "rundll32.exe",
+    "regsvr32.exe",
+    "certutil.exe",
+    "bitsadmin.exe",
+    "python.exe",
+    "pythonw.exe"
+  ],
+  "suspicious_parent_child_pairs": [
+    {"parent": "winword.exe", "child": "powershell.exe", "severity": "High", "description": "Microsoft Word spawned PowerShell", "enabled": true},
+    {"parent": "winword.exe", "child": "pwsh.exe", "severity": "High", "description": "Microsoft Word spawned PowerShell Core", "enabled": true},
+    {"parent": "winword.exe", "child": "cmd.exe", "severity": "High", "description": "Microsoft Word spawned Command Prompt", "enabled": true},
+    {"parent": "winword.exe", "child": "wscript.exe", "severity": "High", "description": "Microsoft Word spawned Windows Script Host", "enabled": true},
+    {"parent": "winword.exe", "child": "cscript.exe", "severity": "High", "description": "Microsoft Word spawned Console Script Host", "enabled": true},
+    {"parent": "winword.exe", "child": "mshta.exe", "severity": "High", "description": "Microsoft Word spawned MSHTA", "enabled": true},
+    {"parent": "excel.exe", "child": "cmd.exe", "severity": "High", "description": "Microsoft Excel spawned Command Prompt", "enabled": true},
+    {"parent": "excel.exe", "child": "powershell.exe", "severity": "High", "description": "Microsoft Excel spawned PowerShell", "enabled": true},
+    {"parent": "excel.exe", "child": "pwsh.exe", "severity": "High", "description": "Microsoft Excel spawned PowerShell Core", "enabled": true},
+    {"parent": "excel.exe", "child": "wscript.exe", "severity": "High", "description": "Microsoft Excel spawned Windows Script Host", "enabled": true},
+    {"parent": "excel.exe", "child": "cscript.exe", "severity": "High", "description": "Microsoft Excel spawned Console Script Host", "enabled": true},
+    {"parent": "excel.exe", "child": "mshta.exe", "severity": "High", "description": "Microsoft Excel spawned MSHTA", "enabled": true},
+    {"parent": "powerpnt.exe", "child": "powershell.exe", "severity": "High", "description": "Microsoft PowerPoint spawned PowerShell", "enabled": true},
+    {"parent": "powerpnt.exe", "child": "cmd.exe", "severity": "High", "description": "Microsoft PowerPoint spawned Command Prompt", "enabled": true},
+    {"parent": "outlook.exe", "child": "powershell.exe", "severity": "High", "description": "Microsoft Outlook spawned PowerShell", "enabled": true},
+    {"parent": "outlook.exe", "child": "cmd.exe", "severity": "High", "description": "Microsoft Outlook spawned Command Prompt", "enabled": true},
+    {"parent": "outlook.exe", "child": "mshta.exe", "severity": "High", "description": "Microsoft Outlook spawned MSHTA", "enabled": true},
+    {"parent": "acrord32.exe", "child": "powershell.exe", "severity": "High", "description": "Adobe Reader spawned PowerShell", "enabled": true},
+    {"parent": "acrord32.exe", "child": "cmd.exe", "severity": "High", "description": "Adobe Reader spawned Command Prompt", "enabled": true},
+    {"parent": "acrobat.exe", "child": "powershell.exe", "severity": "High", "description": "Adobe Acrobat spawned PowerShell", "enabled": true},
+    {"parent": "acrobat.exe", "child": "cmd.exe", "severity": "High", "description": "Adobe Acrobat spawned Command Prompt", "enabled": true},
+    {"parent": "wmiprvse.exe", "child": "powershell.exe", "severity": "Medium", "description": "WMI Provider Host spawned PowerShell", "enabled": true},
+    {"parent": "wmiprvse.exe", "child": "cmd.exe", "severity": "Medium", "description": "WMI Provider Host spawned Command Prompt", "enabled": true},
+    {"parent": "mshta.exe", "child": "powershell.exe", "severity": "High", "description": "MSHTA spawned PowerShell", "enabled": true},
+    {"parent": "mshta.exe", "child": "cmd.exe", "severity": "High", "description": "MSHTA spawned Command Prompt", "enabled": true}
+  ],
+  "script_parent_watch_list": [
+    "winword.exe",
+    "excel.exe",
+    "powerpnt.exe",
+    "outlook.exe",
+    "acrord32.exe",
+    "acrobat.exe",
+    "mshta.exe",
+    "wmiprvse.exe",
+    "spoolsv.exe",
+    "services.exe"
+  ],
+  "exclusions": [
+    {
+      "process_name": "conhost.exe",
+      "path_prefix": "%SystemRoot%\\System32\\",
+      "reason": "Legitimate Windows console host process",
+      "enabled": true
+    },
+    {
+      "process_name": "svchost.exe",
+      "path_prefix": "%SystemRoot%\\System32\\",
+      "reason": "Legitimate Windows Service Host binary",
+      "enabled": true
+    },
+    {
+      "process_name": "dllhost.exe",
+      "path_prefix": "%SystemRoot%\\System32\\",
+      "reason": "Legitimate Windows COM Surrogate binary",
+      "enabled": true
+    }
+  ],
+  "expected_service_accounts": [
+    "LocalSystem",
+    "NT AUTHORITY\\LocalService",
+    "NT AUTHORITY\\NetworkService",
+    "NT AUTHORITY\\System",
+    "LocalService",
+    "NetworkService",
+    "NT SERVICE\\"
+  ],
+  "service_trusted_path_prefixes": [
+    "%SystemRoot%\\System32\\",
+    "%SystemRoot%\\SysWOW64\\",
+    "%SystemRoot%\\servicing\\",
+    "%ProgramFiles%\\",
+    "%ProgramFiles(x86)%\\",
+    "%ProgramData%\\Microsoft\\Windows Defender\\"
+  ],
+  "service_untrusted_path_prefixes": [
+    "%TEMP%\\",
+    "%TMP%\\",
+    "%LOCALAPPDATA%\\Temp\\",
+    "%SystemRoot%\\Temp\\",
+    "%PUBLIC%\\",
+    "%USERPROFILE%\\Downloads\\",
+    "%APPDATA%\\",
+    "C:\\Users\\Public\\"
+  ]
+}

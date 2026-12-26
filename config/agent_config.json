@@ -1,0 +1,24 @@
+{
+  "agent_name": "Windows Service & Process Monitoring Agent",
+  "agent_version": "1.0.0",
+  "monitoring_mode": "polling",
+  "polling_interval_seconds": 5.0,
+  "max_duration_seconds": 60,
+  "collect_signatures": true,
+  "signature_timeout_seconds": 5,
+  "signature_cache_max_entries": 512,
+  "collect_service_security_descriptors": true,
+  "duplicate_suppression_window_seconds": 300,
+  "log_level": "INFO",
+  "console_alerts": true,
+  "highlight_severities": ["High", "Critical"],
+  "min_console_severity": "Informational",
+  "paths": {
+    "baselines_dir": "data/baselines",
+    "snapshots_dir": "data/snapshots",
+    "logs_dir": "data/logs",
+    "reports_dir": "data/reports",
+    "policies_file": "config/policies.json",
+    "rules_file": "config/rules.json"
+  }
+}

@@ -1,0 +1,35 @@
+flowchart LR
+    OS["Windows 11 OS\n(Processes, Services, Signatures)"]
+    SYN["Synthetic Fixtures\n(demo.py / pytest)"]
+    CFG["Config & Policy Store\n(config/*.json)"]
+    BL["Baseline Store\n(data/baselines/*.json)"]
+
+    P1(("1.0\nCollect &\nNormalize"))
+    P2(("2.0\nLineage &\nAudit Analysis"))
+    P3(("3.0\nBaseline\nDiff"))
+    P4(("4.0\nRules\nEvaluation"))
+    P5(("5.0\nAlerting &\nDedup"))
+    P6(("6.0\nReport\nGeneration"))
+
+    LOG["Log Store\n(alerts.jsonl, agent.log)"]
+    RPT["Report Store\n(.json, .html, .md)"]
+    ANALYST["Blue Team Analyst\n(CLI / Browser)"]
+
+    OS -- "Read-only telemetry" --> P1
+    SYN -- "Simulated records" --> P1
+    CFG -- "Collection settings" --> P1
+    P1 -- "ProcessRecord / ServiceRecord" --> P2
+    P1 -- "Normalized records" --> P3
+    P1 -- "Explicit init/update" --> BL
+    BL -- "Validated baseline (SHA-256)" --> P3
+    CFG -- "Policies & exclusions" --> P2
+    P2 -- "Lineage, Auth, Audit facts" --> P4
+    P3 -- "Added / Removed / Modified" --> P4
+    CFG -- "Enabled rules" --> P4
+    P4 -- "Structured Findings" --> P5
+    P5 -- "Deduplicated Alerts" --> LOG
+    P5 -- "Highlighted alerts" --> ANALYST
+    P5 -- "Session alerts" --> P6
+    P3 -- "Diff summaries" --> P6
+    P6 -- "Consolidated reports" --> RPT
+    RPT -- "Review" --> ANALYST

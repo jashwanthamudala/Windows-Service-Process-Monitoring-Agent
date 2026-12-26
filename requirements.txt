@@ -1,0 +1,4 @@
+# Runtime dependencies (tested versions recorded by the project)
+psutil==7.2.2
+# Windows-specific APIs; skipped on other platforms
+pywin32==312; sys_platform == "win32"

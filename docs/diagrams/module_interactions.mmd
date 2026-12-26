@@ -1,0 +1,29 @@
+sequenceDiagram
+    participant U as Analyst (CLI)
+    participant M as MonitoringSession
+    participant PC as ProcessCollector
+    participant SC as ServiceCollector
+    participant BM as BaselineManager
+    participant AN as Analyzers (Tree/Auth/Audit)
+    participant RE as DetectionRulesEngine
+    participant AM as AlertManager
+    participant RP as Reporting
+
+    U->>M: monitor / audit / detect / demo
+    M->>BM: try_load("process" & "service")
+    BM-->>M: Baseline or warning
+    loop Each polling cycle (until stop / duration / max_cycles)
+        M->>PC: collect()
+        PC-->>M: list[ProcessRecord]
+        M->>SC: collect()
+        SC-->>M: list[ServiceRecord]
+        M->>AN: build tree, assess auth, audit services
+        AN-->>M: structured assessments
+        M->>RE: evaluate(lineage, auth, audit, diffs)
+        RE-->>M: list[Finding]
+        M->>AM: emit_findings(findings)
+        AM-->>AM: dedup suppression + JSONL/log/console
+    end
+    M-->>U: SessionResult
+    U->>RP: generate_json / html / markdown
+    RP-->>U: report file paths

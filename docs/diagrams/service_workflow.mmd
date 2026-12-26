@@ -1,0 +1,16 @@
+flowchart TD
+    A["Start Service Cycle"] --> B["OpenSCManager\n(SC_MANAGER_ENUMERATE_SERVICE)"]
+    B --> C["EnumServicesStatusEx\n(SERVICE_WIN32, ALL)"]
+    C --> D["OpenService\n(CONFIG | STATUS | READ_CONTROL)"]
+    D --> E{"READ_CONTROL\ngranted?"}
+    E -- Yes --> F["QueryServiceObjectSecurity\n→ SDDL & Broad-ACL Check"]
+    E -- No --> G["Fallback: CONFIG | STATUS\nmark SD access_denied"]
+    F --> H["QueryServiceConfig / Config2\n(path, start type, account, desc)"]
+    G --> H
+    H --> I{"Config\nreadable?"}
+    I -- No --> J["Fallback: STATUS only\nmark config unverified"]
+    I -- Yes --> K["Extract executable_path\n& optional Authenticode check"]
+    J --> L["compare_services(baseline, current)\n(added / removed / modified)"]
+    K --> L
+    L --> M["ServiceAuditor\n(untrusted path, unusual account,\nunsigned auto-start, broad ACL)"]
+    M --> N["Emit Confirmed Changes vs.\nSuspicious vs. Unverified Facts"]

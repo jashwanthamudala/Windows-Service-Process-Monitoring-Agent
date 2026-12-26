@@ -1,0 +1,15 @@
+flowchart LR
+    F["Findings from\nDetectionRulesEngine"] --> D{"Duplicate within\nsuppression window?"}
+    D -- Yes --> S["Increment\nsuppressed_count"]
+    D -- No --> ID["Assign Event ID\n(EVT-YYYYMMDD-NNNNN)"]
+    ID --> L1{"File logging\navailable?"}
+    L1 -- Yes --> J["Append alerts.jsonl\n& write agent.log"]
+    L1 -- No --> W["Record log_error\n& warn stderr (no crash)"]
+    ID --> C{"Console alerts\n& >= min severity?"}
+    C -- Yes --> H{"High or Critical?"}
+    H -- Yes --> CH["Highlight alert\n(*** [HIGH/CRITICAL] ***)"]
+    H -- No --> CN["Standard console line"]
+    J --> R["reporting.py:\nJSON + HTML + Markdown"]
+    W --> R
+    CH --> R
+    CN --> R

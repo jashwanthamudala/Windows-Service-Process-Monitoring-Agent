@@ -1,0 +1,62 @@
+flowchart TB
+    subgraph Host["Windows 11 Host (Read-Only, Least Privilege)"]
+        OS_PROC["Active Processes (psutil)"]
+        OS_SVC["Win32 Services & DACL/SDDL (pywin32 SCM)"]
+        OS_SIG["Authenticode Signatures (Get-AuthenticodeSignature)"]
+    end
+
+    subgraph Config["Configuration Layer (JSON)"]
+        C1["agent_config.json"]
+        C2["policies.json"]
+        C3["rules.json"]
+    end
+
+    subgraph Core["winmon Core Pipeline"]
+        PC["ProcessCollector\n(Module A)"]
+        SC["ServiceCollector\n(Module C)"]
+        SIG["SignatureChecker\n(LRU stat cache)"]
+        TREE["ProcessTreeAnalyzer\n(Module B)"]
+        AUTH["AuthorizationAnalyzer\n(Module D)"]
+        AUD["ServiceAuditor\n(Modules C & E)"]
+        BASE["BaselineManager\n(Module F, SHA-256)"]
+        DIFF["change_detector\n(Module F)"]
+        ENG["DetectionRulesEngine\n(Module G)"]
+        MON["MonitoringSession\n(Module H, Polling)"]
+        ALT["AlertManager\n(Module I, Dedup)"]
+        REP["reporting.py\n(Module J)"]
+        CLI["cli.py / demo.py\n(Module K)"]
+    end
+
+    subgraph Outputs["Local Workspace Outputs (data/)"]
+        BL["Baselines (JSON)"]
+        LOG["Logs (JSONL + agent.log)"]
+        RPT["Reports (JSON + HTML + MD)"]
+        CON["Console Alerts"]
+    end
+
+    C1 --> CLI
+    C2 --> MON
+    C3 --> ENG
+    OS_PROC --> PC
+    OS_SVC --> SC
+    OS_SIG --> SIG
+    SIG --> PC
+    SIG --> SC
+    CLI --> MON
+    PC --> MON
+    SC --> MON
+    MON --> TREE
+    MON --> AUTH
+    MON --> AUD
+    BASE <--> BL
+    BASE --> DIFF
+    MON --> DIFF
+    TREE --> ENG
+    AUTH --> ENG
+    AUD --> ENG
+    DIFF --> ENG
+    ENG --> ALT
+    ALT --> CON
+    ALT --> LOG
+    MON --> REP
+    REP --> RPT

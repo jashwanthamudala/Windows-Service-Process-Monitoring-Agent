@@ -1,0 +1,16 @@
+flowchart TD
+    A["Start Process Cycle"] --> B["psutil.process_iter()"]
+    B --> C{"NoSuchProcess /\nZombieProcess?"}
+    C -- Yes --> D["Skip terminated entry gracefully"]
+    C -- No --> E{"AccessDenied\non field?"}
+    E -- Yes --> F["Record field in access_denied_fields\n(do NOT mark malicious)"]
+    E -- No --> G["Capture PID, PPID, exe, cmdline,\ncreate_time, username, status"]
+    F --> H["Resolve parent_name\nwith creation-time PID-reuse check"]
+    G --> H
+    H --> I{"Signature check\nenabled?"}
+    I -- Yes --> J["SignatureChecker.check_many()\n(stat-based LRU cache)"]
+    I -- No --> K["signature_status = NotChecked"]
+    J --> L["ProcessTreeAnalyzer\n(chains & watched pairs)"]
+    K --> L
+    L --> M["AuthorizationAnalyzer\n(whitelist, blacklist, paths,\npatterns, exclusions, baseline)"]
+    M --> N["Emit Lineage & Auth Facts\nto DetectionRulesEngine"]

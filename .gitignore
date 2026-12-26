@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+
+# Testing
+.pytest_cache/
+.coverage
+
+# Runtime outputs (keep directory layout via .gitkeep if present)
+data/baselines/*
+data/snapshots/*
+data/logs/*
+data/reports/*
+!data/**/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Generated demonstration outputs
+data/demo/
+
+# Private internship submission documents
+docs/Windows_Monitoring_Agent_Presentation.pptx
+docs/Windows_Monitoring_Agent_Report.docx
