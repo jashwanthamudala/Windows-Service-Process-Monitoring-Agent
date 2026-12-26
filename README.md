@@ -164,7 +164,9 @@ Keep live baselines, process paths, command lines, logs and reports private. Rev
 
 ## 12. More technical documentation
 
-See [TECHNICAL_DETAILS.md](TECHNICAL_DETAILS.md) for the original detailed feature descriptions, command reference, configuration and recorded results. See [Architecture](docs/architecture.md), [Detection rules](docs/detection_rules.md) and [Test matrix](docs/test_matrix.md).
+See [TECHNICAL_DETAILS.md](TECHNICAL_DETAILS.md) for the original detailed feature descriptions, command reference, configuration and recorded results.
+
+See [Architecture](docs/architecture.md), [Detection rules](docs/detection_rules.md) and [Test matrix](docs/test_matrix.md).
 
 ## 13. Possible future improvements
 
