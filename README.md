@@ -176,3 +176,43 @@ See [Architecture](docs/architecture.md), [Detection rules](docs/detection_rules
 - Expanded documentation and diagrams.
 
 Future ideas are not implemented features.
+
+## 14. Project Screenshots
+
+### i. Automated Testing
+
+All 23 automated tests passed.
+
+![Automated Testing](docs/evidence/01_pytest_pass.png)
+
+### ii. Synthetic Detection Demonstration
+
+Safe simulated process and service records demonstrate severity-based detection, alert generation, and duplicate suppression.
+
+![Synthetic Console Alerts](docs/evidence/02_demo_console_alerts.png)
+
+![Synthetic HTML Report](docs/evidence/03_demo_html_report.png)
+
+### iii. Live Read-Only Monitoring
+
+Actual Windows process and service telemetry collected without modifying system settings.
+
+The generated findings represent rule-based observations and baseline differences, not confirmed malware.
+
+![Live Process Alerts](docs/evidence/04a_live_process_alerts.png)
+
+![Live Service Alerts](docs/evidence/04b_live_service_alerts.png)
+
+![Live Monitoring Summary](docs/evidence/04c_live_monitoring_summary.png)
+
+### iv. Live HTML Detection Report
+
+The live monitoring session observed 282 processes and 310 services, generating 72 alerts and suppressing 97 duplicates across two monitoring cycles.
+
+![Live HTML Report](docs/evidence/05_live_html_report.png)
+
+### v. System Architecture
+
+High-level architecture showing collection, analysis, baseline comparison, detection, alert management, and reporting.
+
+![System Architecture](docs/evidence/06_drawio_architecture.png)
