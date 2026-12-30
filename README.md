@@ -4,6 +4,30 @@ A Python-based defensive cybersecurity project for Windows that observes running
 
 > This is a monitoring and detection project, not an antivirus or automatic malware removal tool.
 
+## Table of Contents
+
+1. [What problem does it solve?](#1-what-problem-does-it-solve)
+2. [Concepts you should understand first](#2-concepts-you-should-understand-first)
+3. [How it works](#3-how-it-works)
+4. [What it does and does not do](#4-what-it-does-and-does-not-do)
+5. [Requirements](#5-requirements)
+6. [Beginner installation (PowerShell)](#6-beginner-installation-powershell)
+7. [Live monitoring (optional, after reviewing the documentation)](#7-live-monitoring-optional-after-reviewing-the-documentation)
+8. [Important folders](#8-important-folders)
+9. [Reading alerts and reports](#9-reading-alerts-and-reports)
+10. [Limitations](#10-limitations)
+11. [Privacy and responsible use](#11-privacy-and-responsible-use)
+12. [More technical documentation](#12-more-technical-documentation)
+13. [Possible future improvements](#13-possible-future-improvements)
+14. [Project Screenshots](#14-project-screenshots)
+    - [Automated Testing](#i-automated-testing)
+    - [Synthetic Detection Demonstration](#ii-synthetic-detection-demonstration)
+    - [Live Read-Only Monitoring](#iii-live-read-only-monitoring)
+    - [Live HTML Detection Report](#iv-live-html-detection-report)
+    - [System Architecture](#v-system-architecture)
+
+---
+
 ## 1. What problem does it solve?
 
 Malicious or unauthorized software can appear among normal running processes or services. Manually checking every process and service is difficult. This project helps organize that information and highlights events that deserve investigation. An alert is an indicator, not proof of malware.
